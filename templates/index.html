@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OHoLex – Tasks &amp; Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside id="sidebar">
+    <header class="sidebar-head">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brand-grad)"/>
+            <path d="M10 16l4 4 8-8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brand-grad" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0" stop-color="#7c6af7"/>
+                <stop offset="1" stop-color="#ec4899"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">OHoLex</div>
+          <div class="brand-sub">by Oleksii Horbachevskyi</div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="ico-btn" id="btn-theme" aria-label="Toggle theme">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="ico-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sidebar-section">
+      <div class="section-label">
+        <span>Collections</span>
+        <button class="ico-btn-sm" id="btn-new-col" aria-label="New collection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <nav id="col-list" class="col-list"></nav>
+    </div>
+
+    <footer class="sidebar-foot">
+      <span>v2.0 · 100% local</span>
+    </footer>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main id="main">
+    <!-- empty state -->
+    <section id="empty-view" class="empty-view">
+      <div class="empty-art">
+        <svg viewBox="0 0 200 160" fill="none">
+          <rect x="30" y="30" width="100" height="120" rx="12" fill="var(--surface2)" stroke="var(--border)"/>
+          <line x1="46" y1="58" x2="114" y2="58" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="46" y1="78" x2="98" y2="78" stroke="var(--text3)" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <line x1="46" y1="98" x2="108" y2="98" stroke="var(--text3)" stroke-width="3" stroke-linecap="round" opacity=".3"/>
+          <line x1="46" y1="118" x2="86" y2="118" stroke="var(--text3)" stroke-width="3" stroke-linecap="round" opacity=".2"/>
+          <circle cx="150" cy="50" r="30" fill="var(--accent)" opacity=".15"/>
+          <circle cx="150" cy="50" r="22" fill="var(--accent)"/>
+          <path d="M150 40v20M140 50h20" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Welcome to OHoLex</h1>
+      <p>Create your first collection of tasks or notes to get started.</p>
+      <button class="btn-primary" id="btn-empty-new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        New collection
+      </button>
+    </section>
+
+    <!-- collection view -->
+    <section id="col-view" class="col-view hidden">
+      <header class="col-head">
+        <div class="col-head-top">
+          <span class="col-head-icon" id="col-head-icon"></span>
+          <div class="col-head-text">
+            <div id="col-head-title" class="col-head-title" contenteditable="true" spellcheck="false"></div>
+            <div id="col-head-meta" class="col-head-meta"></div>
+          </div>
+          <button class="btn-ghost btn-danger" id="btn-del-col" title="Delete collection">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+        <div id="progress-bar" class="progress hidden">
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+          <span class="progress-text" id="progress-text"></span>
+        </div>
+      </header>
+
+      <div class="col-toolbar">
+        <div id="add-btns" class="add-btns"></div>
+      </div>
+
+      <div id="items" class="items"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══ MODAL: New Collection ═══ -->
+<div id="m-new" class="modal-overlay hidden" data-modal>
+  <div class="modal" role="dialog">
+    <header class="modal-head">
+      <h2>New collection</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="m-new-title" placeholder="e.g. Shopping list" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <div class="seg-group" id="m-new-type">
+          <button class="seg-btn active" data-val="tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Tasks
+          </button>
+          <button class="seg-btn" data-val="notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Notes
+          </button>
+          <button class="seg-btn" data-val="mixed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+            Mixed
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Icon</label>
+        <div id="m-new-emoji" class="emoji-grid"></div>
+      </div>
+      <div class="field">
+        <label>Accent</label>
+        <div id="m-new-color" class="color-grid"></div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" data-close>Cancel</button>
+      <button class="btn-primary" id="m-new-confirm">Create collection</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Format ═══ -->
+<div id="m-style" class="modal-overlay hidden" data-modal>
+  <div class="modal" role="dialog">
+    <header class="modal-head">
+      <h2>Format item</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="field">
+        <label>Font family</label>
+        <select id="s-font">
+          <option value="inter">Inter (default)</option>
+          <option value="grotesk">Space Grotesk</option>
+          <option value="serif">Crimson Pro (serif)</option>
+          <option value="display">Fraunces (display)</option>
+          <option value="mono">JetBrains Mono</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Weight</label>
+        <div class="seg-group" id="s-weight">
+          <button class="seg-btn" data-val="300">Light</button>
+          <button class="seg-btn active" data-val="400">Regular</button>
+          <button class="seg-btn" data-val="500">Medium</button>
+          <button class="seg-btn" data-val="700">Bold</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Size</label>
+        <div class="size-row">
+          <button class="size-btn" id="s-size-down">−</button>
+          <span id="s-size-val">14px</span>
+          <button class="size-btn" id="s-size-up">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Style</label>
+        <div class="seg-group" id="s-italic">
+          <button class="seg-btn active" data-val="normal">Normal</button>
+          <button class="seg-btn" data-val="italic">Italic</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Text color</label>
+        <div id="s-text-color" class="color-grid"></div>
+      </div>
+      <div class="field">
+        <label>Background</label>
+        <div id="s-bg-color" class="color-grid"></div>
+      </div>
+      <div class="field">
+        <label>Left tag</label>
+        <div id="s-tag-color" class="color-grid"></div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" data-close>Cancel</button>
+      <button class="btn-primary" id="s-apply">Apply</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Viewer ═══ -->
+<div id="m-viewer" class="modal-overlay hidden" data-modal>
+  <div class="modal modal-wide" role="dialog">
+    <header class="modal-head">
+      <h2 id="v-title">Preview</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </header>
+    <div class="modal-body" id="v-body"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Confirm ═══ -->
+<div id="m-confirm" class="modal-overlay hidden" data-modal>
+  <div class="modal modal-narrow" role="dialog">
+    <header class="modal-head">
+      <h2 id="cf-title">Confirm</h2>
+    </header>
+    <div class="modal-body">
+      <p id="cf-msg" class="confirm-msg"></p>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" id="cf-cancel">Cancel</button>
+      <button class="btn-primary btn-destructive" id="cf-ok">Delete</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" class="toast-stack"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
