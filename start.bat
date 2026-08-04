@@ -1,10 +1,8 @@
 @echo off
-:: OHoLex silent tray launcher
-:: This window closes after 2 seconds; the app lives in the system tray.
-
+title OHoLex - by Oleksii Horbachevskyi
+chcp 65001 >nul
 cd /d "%~dp0"
 
-:: Ensure dependencies exist (only prints if missing).
 python -c "import fastapi, pystray, PIL" 2>nul
 if errorlevel 1 (
     echo Installing dependencies for the first time...
@@ -17,11 +15,8 @@ if errorlevel 1 (
     )
 )
 
-:: pythonw = Python without console.
-:: start "" ... = fire and forget; this .bat can exit immediately.
 start "" pythonw tray.py
 
-:: Small delay so the user sees confirmation before window closes.
 echo.
 echo   OHoLex is now running in the system tray.
 echo   Right-click the tray icon (near the clock) to quit.

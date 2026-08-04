@@ -1,40 +1,21 @@
 # -*- coding: utf-8 -*-
 """
 OHoLex Tray Launcher
-────────────────────
-Runs the OHoLex server in the background and provides a system-tray icon
-for control.  No console window when launched via `pythonw tray.py`.
-
-Right-click the tray icon to:
-  • Open in browser
-  • Restart server
-  • Quit
-
-Requires:  pystray, pillow (installed automatically by start.bat/start.sh)
 """
-
-import os
-import sys
-import threading
-import time
-import webbrowser
-import logging
+import os, sys, threading, time, webbrowser, logging
 from pathlib import Path
-
 from PIL import Image, ImageDraw
 import pystray
 import uvicorn
 
-# ── Paths ────────────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).parent.resolve()
-os.chdir(BASE_DIR)                              # so relative paths work
-sys.path.insert(0, str(BASE_DIR))               # so we can import main.py
+os.chdir(BASE_DIR)
+sys.path.insert(0, str(BASE_DIR))
 
 HOST = "127.0.0.1"
 PORT = 8000
 URL  = f"http://{HOST}:{PORT}"
 
-# ── Logging ──────────────────────────────────────────────────────────────
 LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 logging.basicConfig(
@@ -44,48 +25,28 @@ logging.basicConfig(
 )
 log = logging.getLogger("tray")
 
-# ── Server ───────────────────────────────────────────────────────────────
-_server: uvicorn.Server | None = None
-_server_thread: threading.Thread | None = None
+_server = None
+_server_thread = None
 
-
-def _run_server() -> None:
-    """Blocking server run inside a worker thread."""
+def _run_server():
     global _server
-    from main import app  # imported lazily so DB/log init happens here
-
-    config = uvicorn.Config(
-        app,
-        host=HOST,
-        port=PORT,
-        log_level="warning",
-        access_log=False,
-        # Prevent uvicorn from stealing the Ctrl+C handler
-        # (we manage lifecycle from the tray thread)
-        use_colors=False,
-    )
+    from main import app
+    config = uvicorn.Config(app, host=HOST, port=PORT, log_level="warning",
+                            access_log=False, use_colors=False)
     _server = uvicorn.Server(config)
-
-    # Uvicorn installs signal handlers by default; disable that so the
-    # tray-icon thread (main thread) can own signals.
-    _server.install_signal_handlers = lambda: None  # type: ignore[method-assign]
-
+    _server.install_signal_handlers = lambda: None
     try:
         _server.run()
     except Exception as e:
         log.exception("Server crashed: %s", e)
 
-
-def start_server() -> None:
-    """Spawn the server thread and wait until it's accepting connections."""
+def start_server():
     global _server_thread
     log.info("Starting server on %s", URL)
     _server_thread = threading.Thread(target=_run_server, daemon=True, name="uvicorn")
     _server_thread.start()
-
-    # Wait until port is ready (or timeout)
     import socket
-    for _ in range(50):                             # ~5 seconds max
+    for _ in range(50):
         try:
             with socket.create_connection((HOST, PORT), timeout=0.2):
                 log.info("Server ready.")
@@ -94,9 +55,7 @@ def start_server() -> None:
             time.sleep(0.1)
     log.warning("Server did not become ready within timeout.")
 
-
-def stop_server() -> None:
-    """Ask uvicorn to shut down cleanly."""
+def stop_server():
     global _server
     if _server is not None:
         log.info("Stopping server…")
@@ -105,51 +64,26 @@ def stop_server() -> None:
             _server_thread.join(timeout=5)
         _server = None
 
-
-# ── Tray Icon ────────────────────────────────────────────────────────────
-def make_icon_image() -> Image.Image:
-    """Draws the OHoLex icon: purple rounded square with a white check."""
+def make_icon_image():
     size = 64
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-
-    # Purple → pink gradient background (approximated with rounded rect)
-    d.rounded_rectangle((0, 0, size - 1, size - 1), radius=14,
-                        fill=(124, 106, 247, 255))
-
-    # Checkmark
+    d.rounded_rectangle((0, 0, size - 1, size - 1), radius=14, fill=(124, 106, 247, 255))
     d.line([(18, 34), (28, 44), (48, 22)], fill="white", width=6, joint="curve")
     return img
 
+def _on_open(icon, item):    webbrowser.open(URL)
+def _on_restart(icon, item): stop_server(); start_server()
+def _on_quit(icon, item):
+    log.info("Quit requested."); stop_server(); icon.stop()
 
-def _on_open(icon: pystray.Icon, item: pystray.MenuItem) -> None:
-    webbrowser.open(URL)
-
-
-def _on_restart(icon: pystray.Icon, item: pystray.MenuItem) -> None:
-    stop_server()
-    start_server()
-
-
-def _on_quit(icon: pystray.Icon, item: pystray.MenuItem) -> None:
-    log.info("Quit requested from tray.")
-    stop_server()
-    icon.stop()
-
-
-def main() -> None:
+def main():
     log.info("=" * 44)
     log.info("OHoLex tray launcher starting.")
     log.info("=" * 44)
-
     start_server()
-
-    # Open browser once at startup
-    try:
-        webbrowser.open(URL)
-    except Exception:
-        pass
-
+    try: webbrowser.open(URL)
+    except Exception: pass
     icon = pystray.Icon(
         "oholex",
         icon=make_icon_image(),
@@ -161,9 +95,7 @@ def main() -> None:
             pystray.MenuItem("Quit", _on_quit),
         ),
     )
-    icon.run()   # blocks the main thread until _on_quit stops the icon
-    log.info("Tray launcher exited.")
-
+    icon.run()
 
 if __name__ == "__main__":
     main()
